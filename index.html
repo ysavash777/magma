@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fichero — notas rápidas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F1E6;
+    --paper-edge:#E7DFC9;
+    --line:#D9CFB4;
+    --ink:#2B2A28;
+    --ink-soft:#6B6457;
+    --stamp:#B0392E;
+    --stamp-dark:#8C2C24;
+    --meta:#3E6259;
+    --shadow: rgba(43,42,40,0.18);
+    --radius: 3px;
+  }
+
+  *{ box-sizing:border-box; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse at top, #FBF8F0 0%, var(--paper) 55%, #EFE7D4 100%);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    display:flex;
+    justify-content:center;
+    padding: 32px 16px 80px;
+  }
+
+  .wrap{
+    width:100%;
+    max-width:560px;
+  }
+
+  header{
+    text-align:center;
+    margin-bottom: 28px;
+  }
+
+  header .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--meta);
+    margin:0 0 6px;
+  }
+
+  header h1{
+    font-family:'Special Elite', cursive;
+    font-weight:400;
+    font-size: 30px;
+    margin:0;
+    color:var(--ink);
+    letter-spacing: 0.01em;
+  }
+
+  /* ----- tarjeta de captura ----- */
+  .capture{
+    position:relative;
+    background:#FFFDF7;
+    border:1px solid var(--paper-edge);
+    border-radius: var(--radius);
+    padding: 20px 20px 16px;
+    box-shadow: 0 10px 24px -14px var(--shadow), 0 1px 0 var(--paper-edge);
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 30px,
+        var(--line) 31px
+      );
+    background-position: 0 54px;
+  }
+
+  .capture::before{
+    /* perforación tipo ficha */
+    content:"";
+    position:absolute;
+    top:-7px; left:24px; right:24px;
+    height:14px;
+    background-image: radial-gradient(circle, var(--paper) 4px, transparent 4.2px);
+    background-size: 22px 14px;
+    background-repeat: repeat-x;
+  }
+
+  textarea{
+    width:100%;
+    min-height: 110px;
+    border:none;
+    outline:none;
+    resize:none;
+    background:transparent;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size: 16px;
+    line-height: 30px;
+    color:var(--ink);
+    padding-top: 2px;
+  }
+  textarea::placeholder{ color:var(--ink-soft); }
+
+  .capture-foot{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top: 8px;
+    gap: 12px;
+  }
+
+  .hint{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+
+  button.stamp{
+    font-family:'Special Elite', cursive;
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--stamp);
+    background: #FFFDF7;
+    border: 2px solid var(--stamp);
+    border-radius: 999px;
+    padding: 8px 22px;
+    cursor:pointer;
+    transform: rotate(-2deg);
+    transition: transform 120ms ease, color 120ms ease, background 120ms ease;
+  }
+  button.stamp:hover{ background: rgba(176,57,46,0.06); }
+  button.stamp:active{ transform: rotate(-2deg) scale(0.94); }
+  button.stamp:disabled{ opacity:0.45; cursor:default; }
+
+  button.stamp.stamping{
+    animation: stampHit 220ms ease;
+  }
+  @keyframes stampHit{
+    0%{ transform: rotate(-2deg) scale(1); }
+    40%{ transform: rotate(-2deg) scale(0.86); color:var(--stamp-dark); border-color:var(--stamp-dark); }
+    100%{ transform: rotate(-2deg) scale(1); }
+  }
+
+  /* ----- listado de fichas guardadas ----- */
+  .archive{
+    margin-top: 36px;
+    display:flex;
+    flex-direction:column;
+    gap: 14px;
+  }
+
+  .archive .empty{
+    text-align:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color: var(--ink-soft);
+    padding: 30px 10px;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+  }
+
+  .card{
+    position:relative;
+    background:#FFFDF7;
+    border:1px solid var(--paper-edge);
+    border-radius: var(--radius);
+    padding: 16px 18px 14px;
+    box-shadow: 0 6px 14px -10px var(--shadow);
+  }
+  .card:nth-child(odd){ transform: rotate(-0.4deg); }
+  .card:nth-child(even){ transform: rotate(0.5deg); }
+
+  .card.new{
+    animation: dropIn 320ms cubic-bezier(.2,.8,.3,1);
+  }
+  @keyframes dropIn{
+    0%{ opacity:0; transform: translateY(-10px) rotate(0deg); }
+    100%{ opacity:1; transform: translateY(0) rotate(-0.4deg); }
+  }
+
+  .card p{
+    margin:0 0 10px;
+    font-size: 15px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .card time{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--meta);
+    letter-spacing: 0.02em;
+  }
+
+  /* ----- toast ----- */
+  #toast{
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translate(-50%, 12px);
+    background: var(--ink);
+    color: #FFFDF7;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    letter-spacing: 0.03em;
+    padding: 10px 18px;
+    border-radius: 999px;
+    opacity:0;
+    pointer-events:none;
+    transition: opacity 180ms ease, transform 180ms ease;
+    z-index: 50;
+  }
+  #toast.show{
+    opacity:1;
+    transform: translate(-50%, 0);
+  }
+  #toast.error{ background: var(--stamp-dark); }
+
+  footer{
+    text-align:center;
+    margin-top: 30px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-soft);
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Fichero personal</p>
+    <h1>Escribí, guardá</h1>
+  </header>
+
+  <div class="capture">
+    <textarea id="input" placeholder="Anotá algo…" rows="3"></textarea>
+    <div class="capture-foot">
+      <span class="hint">Ctrl/Cmd + Enter para guardar</span>
+      <button class="stamp" id="saveBtn" type="button">Guardar</button>
+    </div>
+  </div>
+
+  <div class="archive" id="archive">
+    <div class="empty">Todavía no hay fichas guardadas.</div>
+  </div>
+
+  <footer>guardado en Supabase</footer>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+  // ----------------------------------------------------------------
+  // 1) Pegá aquí los datos de TU proyecto de Supabase.
+  //    Los encontrás en: Project Settings → API
+  // ----------------------------------------------------------------
+  const SUPABASE_URL = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5sdHNtZnpuc3lzcmdqdHZkZWd1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIxNTc3NjYsImV4cCI6MjA5NzczMzc2Nn0.SenJD-Xa4FlNyBPmqpbTL65vwF_FU0irF-NnmZQ3HfY';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5sdHNtZnpuc3lzcmdqdHZkZWd1Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MjE1Nzc2NiwiZXhwIjoyMDk3NzMzNzY2fQ.T7wWNDj8x2TdIqMQ017qkTE8w4I6b_EpSxwar74Mwns';
+  // ----------------------------------------------------------------
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const input = document.getElementById('input');
+  const saveBtn = document.getElementById('saveBtn');
+  const archive = document.getElementById('archive');
+  const toastEl = document.getElementById('toast');
+
+  let toastTimer;
+  function toast(msg, isError = false){
+    clearTimeout(toastTimer);
+    toastEl.textContent = msg;
+    toastEl.classList.toggle('error', isError);
+    toastEl.classList.add('show');
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  function formatDate(iso){
+    const d = new Date(iso);
+    return d.toLocaleString('es-AR', { day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit' });
+  }
+
+  function renderCard(note, isNew = false){
+    const card = document.createElement('div');
+    card.className = 'card' + (isNew ? ' new' : '');
+    const p = document.createElement('p');
+    p.textContent = note.content;
+    const time = document.createElement('time');
+    time.textContent = formatDate(note.created_at);
+    card.appendChild(p);
+    card.appendChild(time);
+    return card;
+  }
+
+  function clearEmptyState(){
+    const empty = archive.querySelector('.empty');
+    if (empty) empty.remove();
+  }
+
+  async function loadNotes(){
+    if (SUPABASE_URL.includes('TU_SUPABASE_URL')) return; // sin configurar todavía
+    const { data, error } = await supabase
+      .from('notes')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(50);
+
+    if (error){
+      toast('No se pudo cargar el archivo', true);
+      console.error(error);
+      return;
+    }
+
+    if (data && data.length){
+      clearEmptyState();
+      data.forEach(note => archive.appendChild(renderCard(note)));
+    }
+  }
+
+  async function saveNote(){
+    const content = input.value.trim();
+    if (!content) return;
+
+    if (SUPABASE_URL.includes('TU_SUPABASE_URL')){
+      toast('Falta configurar Supabase (ver README)', true);
+      return;
+    }
+
+    saveBtn.disabled = true;
+    saveBtn.classList.add('stamping');
+
+    const { data, error } = await supabase
+      .from('notes')
+      .insert({ content })
+      .select()
+      .single();
+
+    saveBtn.disabled = false;
+    setTimeout(() => saveBtn.classList.remove('stamping'), 220);
+
+    if (error){
+      toast('No se guardó. Intentá de nuevo', true);
+      console.error(error);
+      return;
+    }
+
+    clearEmptyState();
+    archive.insertBefore(renderCard(data, true), archive.firstChild);
+    input.value = '';
+    input.focus();
+    toast('Guardado');
+  }
+
+  saveBtn.addEventListener('click', saveNote);
+  input.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter'){
+      e.preventDefault();
+      saveNote();
+    }
+  });
+
+  loadNotes();
+</script>
+</body>
+</html>
